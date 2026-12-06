@@ -1,6 +1,7 @@
 name: check-does-build-pr
 
-on: [ pull_request ]
+on: [ pull_request ] # 如果你想在 push 代码时也触发，可以改成 [push, pull_request]
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,7 +14,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 25
+          java-version: 25 # 注意：如果报错说找不到 java 25，请换成 21 或 17
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -22,3 +23,15 @@ jobs:
 
       - name: Gradle build
         run: ./gradlew build
+
+      # 这是新增的步骤：上传构建产物
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          # 这里填写你的构建产物所在的文件夹
+          # 一般 Forge/Fabric 模组都在 build/libs 目录下
+          # 你可以根据实际情况修改，比如只上传 jar 包：path: build/libs/*.jar
+          path: build/libs/*.jar
+          # 如果你想即使构建失败也能看到产物，可以加下面这行：
+          # if-no-files-found: error
