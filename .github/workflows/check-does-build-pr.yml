@@ -29,9 +29,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-output
-          # 这里填写你的构建产物所在的文件夹
-          # 一般 Forge/Fabric 模组都在 build/libs 目录下
-          # 你可以根据实际情况修改，比如只上传 jar 包：path: build/libs/*.jar
-          path: build/libs/
-          # 如果你想即使构建失败也能看到产物，可以加下面这行：
-          # if-no-files-found: error
+          # 直接抓取所有 jar 文件
+          path: build/libs/*.jar
+          # 如果在 build/libs 没找到 jar 文件，直接报错，方便排查
+          if-no-files-found: error
