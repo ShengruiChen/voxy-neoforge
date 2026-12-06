@@ -1,6 +1,7 @@
-name: check-does-build
+name: check-does-build-pr
 
-on: [ push ]
+on: [ pull_request ] # 如果还需要 push 触发，改成 [ push, pull_request ]
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,20 +14,22 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 25
-
-      - name: Loom Cache
-        uses: actions/cache@v4
-        with:
-          path: "**/.gradle/loom-cache"
-          key: "${{ runner.os }}-gradle-${{ hashFiles('**/libs.versions.*', '**/*.gradle*', '**/gradle-wrapper.properties') }}"
-          restore-keys: "${{ runner.os }}-gradle-"
+          java-version: 21 # 建议改成 21，Java 25 对 Minecraft 模组支持可能不稳定
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: false
-          cache-cleanup: never
+          cache-read-only: true
 
       - name: Gradle build
-        run: ./gradlew -I init.gradle build
+        run: ./gradlew build
+
+      # 👇 必须要加这一段，否则构建完文件就丢了
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          # 对于 Fabric Loom 架构，通常产物在 build/libs 下
+          # 你可以用 '**/build/libs/*.jar' 来确保一定能抓到
+          path: '**/build/libs/*.jar'
+          if-no-files-found: error
