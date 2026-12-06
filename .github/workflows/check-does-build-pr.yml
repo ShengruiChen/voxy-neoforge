@@ -30,6 +30,6 @@ jobs:
         with:
           name: build-output
           # 直接抓取所有 jar 文件
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
           # 如果在 build/libs 没找到 jar 文件，直接报错，方便排查
           if-no-files-found: error
